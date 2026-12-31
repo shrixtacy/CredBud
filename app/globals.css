@@ -148,27 +148,27 @@ body {
 .bg-warm-glow::before {
   content: "";
   position: absolute;
-  width: 320px;
-  height: 320px;
-  left: -96px;
-  top: -96px;
-  background: rgba(53, 200, 255, 0.4);
-  filter: blur(64px);
+  width: 440px;
+  height: 440px;
+  left: -156px;
+  top: -156px;
+  background: radial-gradient(circle, rgba(53, 200, 255, 0.36) 0%, rgba(53, 200, 255, 0.14) 42%, transparent 72%);
   border-radius: 9999px;
   pointer-events: none;
+  transform: translateZ(0);
 }
 
 .bg-warm-glow::after {
   content: "";
   position: absolute;
-  width: 384px;
-  height: 384px;
-  right: -50px;
-  top: 160px;
-  background: rgba(255, 90, 60, 0.3);
-  filter: blur(64px);
+  width: 500px;
+  height: 500px;
+  right: -110px;
+  top: 100px;
+  background: radial-gradient(circle, rgba(255, 90, 60, 0.28) 0%, rgba(255, 90, 60, 0.1) 42%, transparent 72%);
   border-radius: 9999px;
   pointer-events: none;
+  transform: translateZ(0);
 }
 
 /* Legacy dark background - now repurposed as warm dark */
@@ -182,9 +182,14 @@ body {
   position: fixed;
   inset: 0;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  background-repeat: repeat;
   opacity: 0.02;
   pointer-events: none;
   z-index: 9999;
+  will-change: transform;
+  transform: translateZ(0);
+  contain: strict;
 }
 
 /* ── Vertical Rail ── */
@@ -251,6 +256,8 @@ body {
   position: relative;
   transform-style: preserve-3d;
   overflow: hidden;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .iphone-island {
@@ -292,6 +299,8 @@ body {
   user-select: none;
   mix-blend-mode: multiply;
   filter: blur(1.5px);
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 /* ── Accent Underline Highlight ── */

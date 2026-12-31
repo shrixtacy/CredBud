@@ -112,6 +112,7 @@ export const HorizontalJourney = () => {
       gsap.to(sections, {
         xPercent: -100 * (sections.length - 1),
         ease: "none",
+        force3D: true,
         scrollTrigger: {
           trigger: containerRef.current,
           pin: true,
@@ -131,7 +132,7 @@ export const HorizontalJourney = () => {
       <div ref={scrollWrapperRef} className="w-[700vw] h-full flex">
 
         {scenes.map((scene, i) => (
-          <div key={scene.id} className="horizontal-scene w-[100vw] h-full flex-shrink-0 flex items-center justify-center p-8 md:p-24 relative overflow-hidden border-r border-ink/10">
+          <div key={scene.id} className="horizontal-scene w-[100vw] h-full flex-shrink-0 flex items-center justify-center p-8 md:p-24 relative overflow-hidden border-r border-ink/10 will-change-transform">
 
             {/* Thematic Backgrounds */}
             <div className="absolute inset-0 opacity-10 bg-gradient-to-br from-transparent to-accent-lime" />

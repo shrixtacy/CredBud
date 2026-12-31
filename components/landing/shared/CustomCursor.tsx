@@ -24,8 +24,12 @@ export const CustomCursor = () => {
       pointer-events: none;
       z-index: 2147483647;
       overflow: visible;
-      transform: translate(-300px, -300px);
+      will-change: transform, opacity;
+      transform: translate3d(-300px, -300px, 0);
     `;
+
+    const PALM_OX = 36, PALM_OY = 36;
+    const PTR_OX  = 14, PTR_OY  = 8;
 
     const palm = document.createElement('img');
     palm.src = '/images/cur-palm.png';
@@ -37,6 +41,8 @@ export const CustomCursor = () => {
       pointer-events: none;
       user-select: none;
       display: block;
+      will-change: transform, opacity;
+      transform-origin: ${PALM_OX}px ${PALM_OY + 10}px;
     `;
 
     const ptr = document.createElement('img');
@@ -50,6 +56,8 @@ export const CustomCursor = () => {
       user-select: none;
       display: block;
       opacity: 0;
+      will-change: transform, opacity;
+      transform-origin: ${PTR_OX}px ${PTR_OY + 20}px;
     `;
 
     wrap.appendChild(palm);
@@ -69,9 +77,10 @@ export const CustomCursor = () => {
       z-index: 2147483647;
       margin-top: -7px;
       margin-left: -7px;
-      transform: translate(-300px, -300px);
+      will-change: transform, opacity;
+      transform: translate3d(-300px, -300px, 0);
       opacity: 0;
-      transition: opacity 0.12s ease, transform 0.06s ease, width 0.12s ease, height 0.12s ease;
+      transition: opacity 0.12s ease;
       box-shadow: 0 0 0 3px rgba(200,255,61,0.25);
     `;
     document.documentElement.appendChild(dot);
@@ -82,11 +91,16 @@ export const CustomCursor = () => {
     let prevRawX = -300;
     let tilt = 0, tiltVel = 0;
     let hovering = false;
+    let lastHovering: boolean | null = null;
     let dotMode = false;            // true when over data-cursor="dot" element
+    let lastDotMode: boolean | null = null;
     let raf = 0;
 
-    const PALM_OX = 36, PALM_OY = 36;
-    const PTR_OX  = 14, PTR_OY  = 8;
+    const scheduleTick = () => {
+      if (!raf) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
 
     const onMove = (e: MouseEvent) => {
       const vx = e.clientX - prevRawX;
@@ -101,45 +115,68 @@ export const CustomCursor = () => {
 
       // Check if we're inside a data-cursor="dot" zone
       dotMode = !!t?.closest('[data-cursor="dot"]');
+
+      scheduleTick();
     };
 
     const tick = () => {
-      if (dotMode) {
-        // ── Dot mode: instant position, hide hand ────────────────────
-        dot.style.transform  = `translate(${rawX}px, ${rawY}px)`;
-        dot.style.opacity    = '1';
-        wrap.style.opacity   = '0';
-      } else {
-        // ── Hand mode: lerp + swing ──────────────────────────────────
-        curX += (rawX - curX) * 0.12;
-        curY += (rawY - curY) * 0.12;
+      raf = 0;
 
-        const stiffness = 0.18;
-        const damping   = 0.72;
-        tiltVel += -tilt * stiffness;
-        tiltVel *= damping;
-        tilt    += tiltVel;
-        tilt     = Math.max(-28, Math.min(28, tilt));
-
-        const ox = hovering ? PTR_OX : PALM_OX;
-        const oy = hovering ? PTR_OY : PALM_OY;
-
-        wrap.style.transform       = `translate(${curX - ox}px, ${curY - oy}px)`;
-        wrap.style.opacity         = '1';
-        dot.style.opacity          = '0';
-
-        palm.style.opacity         = hovering ? '0' : '1';
-        palm.style.transform       = `rotate(${tilt}deg)`;
-        palm.style.transformOrigin = `${PALM_OX}px ${PALM_OY + 10}px`;
-
-        ptr.style.opacity          = hovering ? '1' : '0';
-        ptr.style.transform        = `rotate(${tilt * 0.55}deg)`;
-        ptr.style.transformOrigin  = `${PTR_OX}px ${PTR_OY + 20}px`;
+      if (dotMode !== lastDotMode) {
+        lastDotMode = dotMode;
+        dot.style.opacity = dotMode ? '1' : '0';
+        wrap.style.opacity = dotMode ? '0' : '1';
       }
 
-      raf = requestAnimationFrame(tick);
+      if (dotMode) {
+        // ── Dot mode: instant position, hide hand ────────────────────
+        dot.style.transform = `translate3d(${rawX}px, ${rawY}px, 0)`;
+        curX = rawX;
+        curY = rawY;
+        tilt = 0;
+        tiltVel = 0;
+        return;
+      }
+
+      if (hovering !== lastHovering) {
+        lastHovering = hovering;
+        palm.style.opacity = hovering ? '0' : '1';
+        ptr.style.opacity = hovering ? '1' : '0';
+      }
+
+      // ── Hand mode: lerp + swing ──────────────────────────────────
+      curX += (rawX - curX) * 0.12;
+      curY += (rawY - curY) * 0.12;
+
+      const stiffness = 0.18;
+      const damping   = 0.72;
+      tiltVel += -tilt * stiffness;
+      tiltVel *= damping;
+      tilt    += tiltVel;
+      tilt     = Math.max(-28, Math.min(28, tilt));
+
+      const ox = hovering ? PTR_OX : PALM_OX;
+      const oy = hovering ? PTR_OY : PALM_OY;
+
+      wrap.style.transform = `translate3d(${curX - ox}px, ${curY - oy}px, 0)`;
+
+      if (hovering) {
+        ptr.style.transform = `rotate(${tilt * 0.55}deg)`;
+      } else {
+        palm.style.transform = `rotate(${tilt}deg)`;
+      }
+
+      // Keep running only while still moving or settling
+      const settled =
+        Math.abs(rawX - curX) < 0.08 &&
+        Math.abs(rawY - curY) < 0.08 &&
+        Math.abs(tilt) < 0.05 &&
+        Math.abs(tiltVel) < 0.05;
+
+      if (!settled) {
+        scheduleTick();
+      }
     };
-    raf = requestAnimationFrame(tick);
 
     window.addEventListener('mousemove', onMove, { passive: true });
 

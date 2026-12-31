@@ -334,8 +334,8 @@ export const InteractiveFlow = () => {
         className="h-screen w-full flex flex-col md:flex-row items-center justify-between relative overflow-hidden bg-ink z-20 px-6 md:px-12 py-12"
       >
         {/* Glow behind phone and background */}
-        <div className="absolute w-[450px] h-[450px] top-1/2 right-[10%] -translate-y-1/2 bg-accent-purple/20 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute w-[350px] h-[350px] top-1/3 left-[5%] bg-accent-lime/10 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute w-[450px] h-[450px] top-1/2 right-[10%] -translate-y-1/2 bg-accent-purple/20 rounded-full blur-[120px] pointer-events-none transform-gpu will-change-transform" />
+        <div className="absolute w-[350px] h-[350px] top-1/3 left-[5%] bg-accent-lime/10 rounded-full blur-[100px] pointer-events-none transform-gpu will-change-transform" />
 
         {/* Left Column: Flow Context Descriptions */}
         <div ref={leftColumnRef} className="w-full md:w-[45%] h-[55vh] md:h-[70vh] relative flex flex-col justify-start md:justify-center items-start pt-16 md:pt-0 z-40">
@@ -533,7 +533,7 @@ export const InteractiveFlow = () => {
         <div className="w-full md:w-[50%] h-auto md:h-[75vh] flex items-end justify-end md:items-center md:justify-center absolute bottom-4 right-14 sm:bottom-6 sm:right-24 md:relative md:bottom-auto md:right-auto z-20 pointer-events-auto">
           
           {/* 3D iPhone Model */}
-          <div ref={phoneContainerRef} className="iphone-container relative w-[280px] h-[580px] md:w-[300px] md:h-[610px] scale-[0.60] xs:scale-[0.66] sm:scale-80 md:scale-100 origin-center md:-translate-x-[6vw]">
+          <div ref={phoneContainerRef} className="iphone-container relative w-[280px] h-[580px] md:w-[300px] md:h-[610px] scale-[0.60] xs:scale-[0.66] sm:scale-80 md:scale-100 origin-center md:-translate-x-[6vw] will-change-transform">
             {/* Outside-the-frame handwritten callout + twisted arrow pointing to the button */}
             {!isBooted && (
               <div

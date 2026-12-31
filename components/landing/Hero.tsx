@@ -125,9 +125,9 @@ export const Hero = () => {
       style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
     >
       {/* Warm glow blobs */}
-      <div className="absolute w-[320px] h-[320px] -left-24 -top-24 bg-accent-cyan/40 rounded-full blur-[64px] pointer-events-none" />
-      <div className="absolute w-[384px] h-[384px] right-[-50px] top-[160px] bg-accent-coral/30 rounded-full blur-[64px] pointer-events-none" />
-      <div className="absolute w-[256px] h-[256px] left-[40%] bottom-[-80px] bg-accent-purple/20 rounded-full blur-[64px] pointer-events-none" />
+      <div className="absolute w-[320px] h-[320px] -left-24 -top-24 bg-accent-cyan/40 rounded-full blur-[64px] pointer-events-none transform-gpu will-change-transform" />
+      <div className="absolute w-[384px] h-[384px] right-[-50px] top-[160px] bg-accent-coral/30 rounded-full blur-[64px] pointer-events-none transform-gpu will-change-transform" />
+      <div className="absolute w-[256px] h-[256px] left-[40%] bottom-[-80px] bg-accent-purple/20 rounded-full blur-[64px] pointer-events-none transform-gpu will-change-transform" />
 
       {/* Full-screen Inner Content that bulges/tilts */}
       <div

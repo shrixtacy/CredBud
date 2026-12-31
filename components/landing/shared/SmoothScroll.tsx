@@ -12,6 +12,8 @@ export const SmoothScroll = ({ children }: { children: React.ReactNode }) => {
   const lenisRef = useRef<any>(null);
 
   useEffect(() => {
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     // Drive Lenis via GSAP ticker so both are in sync on one rAF loop
     function update(time: number) {
       lenisRef.current?.lenis?.raf(time * 1000);
@@ -37,7 +39,8 @@ export const SmoothScroll = ({ children }: { children: React.ReactNode }) => {
       autoRaf={false}
       options={{
         smoothWheel: true,
-        duration: 1.2,
+        lerp: 0.1,
+        duration: 1.15,
         // Reduce touch multiplier on mobile so flings don't overshoot
         touchMultiplier: 1.5,
         // Infinite scroll inertia causes jank on mobile — cap it
